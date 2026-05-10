@@ -1,4 +1,4 @@
-﻿import express from "express";
+import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -7114,8 +7114,8 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, () => {
-    console.log(`[Server] Listening on http://127.0.0.1:${PORT} (${process.env.NODE_ENV || "development"})`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`[Server] Listening on http://0.0.0.0:${PORT} (${process.env.NODE_ENV || "development"})`);
   });
 }
 
