@@ -140,7 +140,7 @@ export function createBacktestDiagnostics(args: {
 export function categorizeNoEntryReason(strategy: string, reasoning: string) {
   const text = `${strategy || ""} ${reasoning || ""}`;
   if (/RISK_OFF|Risk Kill Switch/i.test(text)) return "risk_off_blocked";
-  if (/Macro Gate|宏观|瀹忚/i.test(text)) return "macro_gate_blocked";
+  if (/Macro Gate|宏观/i.test(text)) return "macro_gate_blocked";
   if (/regime=.*RANGE|等待明确|regime/i.test(text) && /Trend Breakout|trend-breakout/i.test(text)) return "trend_regime_not_ready";
   if (/未共振|breakout|momentum|MACD|Trend Breakout/i.test(text)) return "trend_filters_not_aligned";
   if (/趋势环境|Mean Reversion/i.test(text) && /regime/i.test(text)) return "mean_reversion_wrong_regime";
