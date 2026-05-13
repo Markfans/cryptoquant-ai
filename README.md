@@ -76,6 +76,7 @@ Windows users can also run `一键启动.bat` from the project root. The script 
 The app reads configuration from `.env`. Important variables include:
 
 - `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SESSION_TTL_HOURS` for local operator login.
+- `APP_HOST`, `APP_PORT`, `APP_JSON_LIMIT`, `APP_TRUST_PROXY` for backend bind address, HTTP port, JSON payload limit, and proxy awareness.
 - `APP_SECRET` for local encrypted credential storage.
 - `OKX_API_KEY`, `OKX_SECRET_KEY`, `OKX_PASSPHRASE` for OKX live mode.
 - `OKX_DEMO_API_KEY`, `OKX_DEMO_SECRET_KEY`, `OKX_DEMO_PASSPHRASE` for OKX demo mode.

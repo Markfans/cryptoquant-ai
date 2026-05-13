@@ -85,9 +85,9 @@ export type BacktestForm = {
 };
 
 export const TOKEN_KEYS = ["operator_token", "cq_admin_token"];
-export const UI_PAGE_KEY = "cq_ui_page";
-export const UI_SYMBOL_KEY = "cq_ui_symbol";
-export const UI_TIMEFRAME_KEY = "cq_ui_chart_timeframe";
+export const UI_PAGE_KEY = "cq_console_v2_ui_page";
+export const UI_SYMBOL_KEY = "cq_console_v2_ui_symbol";
+export const UI_TIMEFRAME_KEY = "cq_console_v2_ui_chart_timeframe";
 
 export const DEFAULT_SCAN_PROFILES: AutoTradingConfig["scanProfiles"] = [
   { symbol: "BTC/USDT", timeframes: ["15m", "1h"] },

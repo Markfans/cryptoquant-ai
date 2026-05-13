@@ -1264,6 +1264,18 @@ const appStore = {
 let adminPasswordHash = "";
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const SESSION_TTL_MS = Number(process.env.SESSION_TTL_HOURS || 12) * 60 * 60 * 1000;
+function readEnvValue(name: string) {
+  const raw = String(process.env[name] || "").trim();
+  if (!raw) return "";
+  // Ignore unresolved template placeholders like ${APP_HOST}.
+  if (/^\$\{[A-Z0-9_]+\}$/.test(raw)) return "";
+  return raw;
+}
+
+const APP_HOST = readEnvValue("APP_HOST") || "0.0.0.0";
+const APP_PORT = Number.parseInt(readEnvValue("APP_PORT") || readEnvValue("PORT") || "3000", 10) || 3000;
+const APP_JSON_LIMIT = readEnvValue("APP_JSON_LIMIT") || "1mb";
+const APP_TRUST_PROXY = ["1", "true", "yes"].includes(readEnvValue("APP_TRUST_PROXY").toLowerCase());
 
 function hashSecret(value: string) {
   return crypto.createHash("sha256").update(value).digest("hex");
@@ -5835,9 +5847,19 @@ async function startServer() {
   autoTradingEngine.hydrate();
   takeProfitManager.start();
   const app = express();
-  const PORT = 3000;
+  app.disable("x-powered-by");
+  app.set("trust proxy", APP_TRUST_PROXY);
 
-  app.use(express.json());
+  app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    next();
+  });
+  app.use(express.json({ limit: APP_JSON_LIMIT }));
+  app.get("/healthz", (_req, res) => {
+    res.json({ status: "ok", now: Date.now() });
+  });
   app.use("/api", requireOperator);
   console.log("[Server] Middleware registered.");
 
@@ -7114,8 +7136,8 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[Server] Listening on http://0.0.0.0:${PORT} (${process.env.NODE_ENV || "development"})`);
+  app.listen(APP_PORT, APP_HOST, () => {
+    console.log(`[Server] Listening on http://${APP_HOST}:${APP_PORT} (${process.env.NODE_ENV || "development"})`);
   });
 }
 
