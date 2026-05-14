@@ -3088,13 +3088,13 @@ function getOkxEnvCredentials(sandbox: boolean): OkxCredentials {
       };
 }
 
-function getZhipuConfig(task: "decision" | "summary" | "vision" = "decision", body: any = {}) {
+function getAiConfig(task: "decision" | "summary" | "vision" = "decision", body: any = {}) {
   const storedAi = credentialStore.ai || {};
-  const baseUrl = body.proxyUrl || body.zhipuBaseUrl || process.env.ZHIPU_BASE_URL || storedAi.proxyUrl || "https://open.bigmodel.cn/api/paas/v4/chat/completions";
-  const apiKey = body.proxyKey || body.zhipuApiKey || process.env.ZHIPU_API_KEY || storedAi.proxyKey;
-  const decisionModel = body.model || process.env.ZHIPU_DECISION_MODEL || storedAi.decisionModel || "glm-4.5-air";
-  const summaryModel = body.model || process.env.ZHIPU_SUMMARY_MODEL || storedAi.summaryModel || decisionModel;
-  const visionModel = body.model || process.env.ZHIPU_VISION_MODEL || storedAi.visionModel || "glm-4.6v";
+  const baseUrl = body.proxyUrl || body.aiBaseUrl || process.env.AI_BASE_URL || storedAi.proxyUrl || "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+  const apiKey = body.proxyKey || body.aiApiKey || process.env.AI_API_KEY || storedAi.proxyKey;
+  const decisionModel = body.model || process.env.AI_DECISION_MODEL || storedAi.decisionModel || "glm-4.5-air";
+  const summaryModel = body.model || process.env.AI_SUMMARY_MODEL || storedAi.summaryModel || decisionModel;
+  const visionModel = body.model || process.env.AI_VISION_MODEL || storedAi.visionModel || "glm-4.6v";
   const model = task === "summary" ? summaryModel : task === "vision" ? visionModel : decisionModel;
   const endpoint = String(baseUrl).includes("/chat/completions")
     ? String(baseUrl)
@@ -3182,7 +3182,7 @@ async function persistCredentialStore() {
 function sanitizedCredentialStatus() {
   const envOkxLive = hasOkxCredentials(getOkxEnvCredentials(false));
   const envOkxDemo = hasOkxCredentials(getOkxEnvCredentials(true));
-  const envZhipu = !!hasText(process.env.ZHIPU_API_KEY);
+  const envAi = !!hasText(process.env.AI_API_KEY);
   const storedOkxLive = hasOkxCredentials(credentialStore.okx);
   const storedOkxDemo = hasOkxCredentials(credentialStore.okxDemo);
   const storedAiProxy = hasAiCredentials(credentialStore.ai);
@@ -3191,14 +3191,13 @@ function sanitizedCredentialStatus() {
     okx: envOkxLive || storedOkxLive,
     okxLive: envOkxLive || storedOkxLive,
     okxDemo: envOkxDemo || storedOkxDemo,
-    ai: envZhipu || storedAiProxy,
-    aiProxy: envZhipu || storedAiProxy,
-    zhipu: envZhipu || storedAiProxy,
+    ai: envAi || storedAiProxy,
+    aiProxy: envAi || storedAiProxy,
     smtp: !!(process.env.SMTP_USER && process.env.SMTP_PASS),
     sources: {
       okxLive: envOkxLive ? "env" : storedOkxLive ? "vault" : null,
       okxDemo: envOkxDemo ? "env" : storedOkxDemo ? "vault" : null,
-      aiProxy: envZhipu ? "env" : storedAiProxy ? "vault" : null,
+      aiProxy: envAi ? "env" : storedAiProxy ? "vault" : null,
       smtp: process.env.SMTP_USER && process.env.SMTP_PASS ? "env" : null,
     },
   };
@@ -5852,7 +5851,9 @@ async function startServer() {
 
   app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("X-Frame-Options", "DENY");
+    if (!req.path.startsWith("/legacy/")) {
+      res.setHeader("X-Frame-Options", "DENY");
+    }
     res.setHeader("Referrer-Policy", "no-referrer");
     next();
   });
@@ -6849,10 +6850,10 @@ async function startServer() {
 
   app.post("/api/ai/analyze", async (req, res) => {
     const { prompt, task = "decision" } = req.body;
-    const { endpoint, apiKey, model } = getZhipuConfig(task === "summary" ? "summary" : task === "vision" ? "vision" : "decision", req.body);
+    const { endpoint, apiKey, model } = getAiConfig(task === "summary" ? "summary" : task === "vision" ? "vision" : "decision", req.body);
 
     if (!endpoint || !apiKey) {
-      return res.status(400).json({ error: "Missing Zhipu AI configuration" });
+      return res.status(400).json({ error: "Missing AI configuration" });
     }
 
     try {
@@ -6896,7 +6897,7 @@ async function startServer() {
       addToAudit(auditStore.aiSnapshots, {
         input: prompt,
         output: parsed || content,
-        rawResponse: { provider: "zhipu", model, response: response.data },
+        rawResponse: { provider: "ai", model, response: response.data },
         strategyVersion: STRATEGY_VERSION
       });
 
@@ -7113,6 +7114,7 @@ async function startServer() {
   if (process.env.NODE_ENV === "production") {
     const distPath = path.join(__dirname, "dist");
     app.use(express.static(distPath));
+    app.use("/legacy", express.static(path.join(__dirname, "public", "legacy")));
     app.get("*", (_req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
     });
@@ -7122,6 +7124,7 @@ async function startServer() {
       appType: "spa",
     });
     app.use(vite.middlewares);
+    app.use("/legacy", express.static(path.join(__dirname, "public", "legacy")));
     app.use("*", async (req, res, next) => {
       try {
         const url = req.originalUrl;

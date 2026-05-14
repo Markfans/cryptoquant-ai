@@ -81,7 +81,7 @@ The app reads configuration from `.env`. Important variables include:
 - `OKX_API_KEY`, `OKX_SECRET_KEY`, `OKX_PASSPHRASE` for OKX live mode.
 - `OKX_DEMO_API_KEY`, `OKX_DEMO_SECRET_KEY`, `OKX_DEMO_PASSPHRASE` for OKX demo mode.
 - `EXCHANGE_PROXY_URL` for optional proxy routing, for example `http://127.0.0.1:10808`.
-- `ZHIPU_API_KEY` and model settings for AI-assisted summaries.
+- `AI_API_KEY` and model settings for AI-assisted summaries (supports OpenAI-compatible APIs).
 - `FRED_API_KEY` for macro data.
 - `SMTP_USER`, `SMTP_PASS`, `SMTP_TO` for optional email notifications.
 
