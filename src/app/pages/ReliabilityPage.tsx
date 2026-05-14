@@ -10,12 +10,36 @@ export function ReliabilityPage({
   autoConfig,
   orderLifecycle,
   securityEvents,
+  error,
+  loading,
 }: {
   riskState: RiskState | null;
   autoConfig: AutoTradingConfig | null;
   orderLifecycle: OrderLifecycleEvent[];
   securityEvents: SecurityEvent[];
+  error?: string;
+  loading?: boolean;
 }) {
+  if (loading) {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center">
+        <div className="text-sm text-zinc-400">正在加载执行可靠性数据...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-3xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm leading-6 text-rose-100">
+        <div className="font-semibold text-rose-200">加载失败</div>
+        <div className="mt-2 whitespace-pre-wrap break-words">{error}</div>
+        <div className="mt-3 text-xs text-rose-200/70">
+          请检查网络连接或稍后重试。
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <SectionTitle title="执行可靠性" subtitle="账户风控、系统状态、安全事件和订单生命周期。" />

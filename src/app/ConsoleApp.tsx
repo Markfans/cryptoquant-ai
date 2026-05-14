@@ -410,6 +410,8 @@ export function ConsoleApp() {
             autoConfig={autoTrading.autoConfig}
             orderLifecycle={reliability.orderLifecycle}
             securityEvents={reliability.securityEvents}
+            error={reliability.error}
+            loading={reliability.loading}
           />
         </React.Suspense>
       );
