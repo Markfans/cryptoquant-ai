@@ -75,6 +75,8 @@ export function ConsoleApp() {
   const [diagnosticsPage, setDiagnosticsPage] = React.useState(1);
   const [selectedShadowOrderId, setSelectedShadowOrderId] = React.useState<string | null>(null);
   const [settingsSaving, setSettingsSaving] = React.useState(false);
+  /** Avoid re-running session bootstrap when sandbox/symbol deps change refresh* identities (would overwrite unsaved auto-trading settings). */
+  const sessionDataBootstrappedRef = React.useRef(false);
 
   const { toast, setToast } = useToast();
   const sessionEnabled = Boolean(sessionUser && token);
@@ -172,7 +174,12 @@ export function ConsoleApp() {
   }, [token]);
 
   React.useEffect(() => {
-    if (!sessionEnabled) return;
+    if (!sessionEnabled) {
+      sessionDataBootstrappedRef.current = false;
+      return;
+    }
+    if (sessionDataBootstrappedRef.current) return;
+    sessionDataBootstrappedRef.current = true;
     void Promise.all([
       refreshConfigStatus(),
       autoTrading.refreshStatus(),
@@ -183,15 +190,11 @@ export function ConsoleApp() {
       console.error(error);
       setToast({ kind: "error", message: error instanceof Error ? error.message : "初始化失败" });
     });
-  }, [
-    refreshConfigStatus,
-    sessionEnabled,
-    setToast,
-    autoTrading.refreshStatus,
-    reliability.refreshReliability,
-    market.refreshSelectedMarket,
-    portfolio.refreshPortfolio,
-  ]);
+    // Intentionally only [sessionEnabled, token]: portfolio.refreshPortfolio / market.refreshSelectedMarket
+    // identities change when auto-trading sandbox toggles and must not trigger a second bootstrap that
+    // overwrites local autoConfig before the user clicks「保存配置」.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionEnabled, token]);
 
   const selectedTicker = market.runtimeMarket.tickers[selectedSymbol] || market.runtimeMarket.ticker;
 
