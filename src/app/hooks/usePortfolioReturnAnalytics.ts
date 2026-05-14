@@ -45,13 +45,29 @@ export function usePortfolioReturnAnalytics({
   token,
   enabled,
   limit = 200,
+  sandbox = false,
 }: {
   token: string;
   enabled: boolean;
   limit?: number;
+  sandbox?: boolean;
 }): PortfolioReturnAnalyticsRuntime {
-  const [returnMode, setReturnMode] = React.useState<PortfolioReturnMode>("live");
+  const [returnModeState, setReturnModeState] = React.useState<PortfolioReturnMode>(sandbox ? "demo" : "live");
   const [returnRange, setReturnRange] = React.useState<PortfolioReturnRange>("30d");
+  const [userModifiedMode, setUserModifiedMode] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!userModifiedMode) {
+      setReturnModeState(sandbox ? "demo" : "live");
+    }
+  }, [sandbox, userModifiedMode]);
+
+  const setReturnMode = React.useCallback((value: React.SetStateAction<PortfolioReturnMode>) => {
+    setUserModifiedMode(true);
+    setReturnModeState(value);
+  }, []);
+
+  const returnMode = returnModeState;
   const requestSequenceRef = React.useRef(0);
   const successfulByKeyRef = React.useRef(new Map<string, PortfolioReturnAnalytics>());
   const currentRequestKey = createPortfolioReturnRequestKey(returnMode, returnRange, limit);

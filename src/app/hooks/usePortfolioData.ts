@@ -34,6 +34,7 @@ export function usePortfolioData({
     token,
     enabled: enabled && page === "portfolio",
     limit: 200,
+    sandbox,
   });
 
   const refreshPortfolio = React.useCallback(async () => {
