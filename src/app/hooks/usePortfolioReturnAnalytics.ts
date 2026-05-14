@@ -81,7 +81,7 @@ export function usePortfolioReturnAnalytics({
   });
 
   const refreshReturnAnalytics = React.useCallback(async (signal?: AbortSignal) => {
-    if (!token) return;
+    if (!token || !enabled) return;
 
     const requestKey = createPortfolioReturnRequestKey(returnMode, returnRange, limit);
     const sequence = requestSequenceRef.current + 1;
@@ -138,14 +138,15 @@ export function usePortfolioReturnAnalytics({
         requestKey,
       });
     }
-  }, [limit, returnMode, returnRange, token]);
+  }, [limit, returnMode, returnRange, token, enabled]);
 
   usePollingTask(
     React.useCallback(async (signal) => {
+      if (!enabled) return;
       await refreshReturnAnalytics(signal);
-    }, [refreshReturnAnalytics]),
+    }, [refreshReturnAnalytics, enabled]),
     enabled,
-    [returnMode, returnRange, token],
+    [returnMode, returnRange, token, enabled],
     20_000,
     60_000
   );
