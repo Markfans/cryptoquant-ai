@@ -73,11 +73,14 @@ export function usePortfolioData({
     }
   }, [sandbox, selectedSymbol, token]);
 
+  const isPortfolioPage = page === "dashboard" || page === "portfolio";
+  
   usePollingTask(
     React.useCallback(async () => {
+      if (!isPortfolioPage) return;
       await refreshPortfolio();
-    }, [refreshPortfolio]),
-    enabled && (page === "dashboard" || page === "portfolio"),
+    }, [refreshPortfolio, isPortfolioPage]),
+    enabled && isPortfolioPage,
     [page, sandbox],
     20_000,
     60_000
