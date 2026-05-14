@@ -30,6 +30,8 @@ export function usePortfolioData({
   const [historyOrders, setHistoryOrders] = React.useState<HistoryOrderRow[]>([]);
   const [localTrades, setLocalTrades] = React.useState<TradeRow[]>([]);
   const [realizedPnl, setRealizedPnl] = React.useState<RealizedPnlResponse | null>(null);
+  const [error, setError] = React.useState<string>("");
+  const [loading, setLoading] = React.useState(true);
   const returnAnalyticsRuntime = usePortfolioReturnAnalytics({
     token,
     enabled: enabled && page === "portfolio",
@@ -38,23 +40,37 @@ export function usePortfolioData({
   });
 
   const refreshPortfolio = React.useCallback(async () => {
-    const [balancePayload, positionsPayload, pnlPayload] = await Promise.all([
-      postJson<BalanceResponse>("/api/okx/balance", { sandbox }, { token }),
-      postJson<PositionRow[]>("/api/okx/positions", { sandbox }, { token }),
-      postJson<RealizedPnlResponse>("/api/okx/realized-pnl", { sandbox }, { token }),
-    ]);
-    setBalance(balancePayload);
-    setPositions(positionsPayload);
-    setRealizedPnl(pnlPayload);
+    setLoading(true);
+    try {
+      const [balancePayload, positionsPayload, pnlPayload] = await Promise.all([
+        postJson<BalanceResponse>("/api/okx/balance", { sandbox }, { token }),
+        postJson<PositionRow[]>("/api/okx/positions", { sandbox }, { token }),
+        postJson<RealizedPnlResponse>("/api/okx/realized-pnl", { sandbox }, { token }),
+      ]);
+      setBalance(balancePayload);
+      setPositions(positionsPayload);
+      setRealizedPnl(pnlPayload);
+      setError("");
+    } catch (err: any) {
+      const errMsg = err?.message || "获取投资组合数据失败";
+      setError(errMsg);
+      console.error("Failed to fetch portfolio data:", err);
+    } finally {
+      setLoading(false);
+    }
   }, [sandbox, token]);
 
   const refreshHistory = React.useCallback(async () => {
-    const [historyPayload, tradesPayload] = await Promise.all([
-      postJson<HistoryOrderRow[]>("/api/okx/history", { symbol: selectedSymbol, sandbox }, { token }),
-      apiFetch<TradeRow[]>("/api/trades?limit=200", { token }),
-    ]);
-    setHistoryOrders(historyPayload);
-    setLocalTrades(tradesPayload);
+    try {
+      const [historyPayload, tradesPayload] = await Promise.all([
+        postJson<HistoryOrderRow[]>("/api/okx/history", { symbol: selectedSymbol, sandbox }, { token }),
+        apiFetch<TradeRow[]>("/api/trades?limit=200", { token }),
+      ]);
+      setHistoryOrders(historyPayload);
+      setLocalTrades(tradesPayload);
+    } catch (err: any) {
+      console.error("Failed to fetch history data:", err);
+    }
   }, [sandbox, selectedSymbol, token]);
 
   usePollingTask(
@@ -83,6 +99,8 @@ export function usePortfolioData({
     historyOrders,
     localTrades,
     realizedPnl,
+    error,
+    loading,
     ...returnAnalyticsRuntime,
     refreshPortfolio,
     refreshHistory,
