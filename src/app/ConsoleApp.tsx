@@ -185,10 +185,13 @@ export function ConsoleApp() {
       autoTrading.refreshStatus(),
       reliability.refreshReliability(),
       market.refreshSelectedMarket(),
-      portfolio.refreshPortfolio(),
     ]).catch((error) => {
       console.error(error);
       setToast({ kind: "error", message: error instanceof Error ? error.message : "初始化失败" });
+    });
+    
+    void portfolio.refreshPortfolio().catch((error) => {
+      console.warn("Portfolio data refresh failed (OKX credentials may not be configured):", error);
     });
     // Intentionally only [sessionEnabled, token]: portfolio.refreshPortfolio / market.refreshSelectedMarket
     // identities change when auto-trading sandbox toggles and must not trigger a second bootstrap that
