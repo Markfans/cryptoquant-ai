@@ -6364,8 +6364,16 @@ async function startServer() {
       const errMsg = error?.message || String(error || "Unknown Error");
       console.error(`[OKX Balance Error] Mode: ${isSandbox ? 'DEMO' : 'REAL'}`, errMsg);
       if (error.stack) console.error('[OKX Balance Error Stack]', error.stack);
-      const isEnvError = errMsg.includes('50101') || errMsg.includes('APIKey does not match');
-      const hint = isEnvError ? " (请检查当前环境模式与 API Key 是否匹配，模拟盘和实盘必须使用各自独立的凭证)" : "";
+      
+      let hint = "";
+      if (errMsg.includes('50101') || errMsg.includes('APIKey does not match')) {
+        hint = " (请检查当前环境模式与 API Key 是否匹配，模拟盘和实盘必须使用各自独立的凭证)";
+      } else if (errMsg.includes('50105') || errMsg.includes('OK-ACCESS-PASSPHRASE incorrect')) {
+        hint = " (请检查 OKX Passphrase 是否正确，Passphrase 是创建 API 密钥时设置的密码短语)";
+      } else if (errMsg.includes('50100') || errMsg.includes('Invalid API Key')) {
+        hint = " (请检查 OKX API Key 是否正确)";
+      }
+      
       res.status(500).json({ error: `okx ${errMsg}${hint}` });
     }
   });
@@ -6935,7 +6943,17 @@ async function startServer() {
     } catch (error: any) {
       const errMsg = error?.message || String(error || "Unknown Error");
       console.error(`[OKX Positions Error] Mode: ${isSandbox ? 'DEMO' : 'REAL'}`, errMsg);
-      res.status(500).json({ error: errMsg });
+      
+      let hint = "";
+      if (errMsg.includes('50101') || errMsg.includes('APIKey does not match')) {
+        hint = " (请检查当前环境模式与 API Key 是否匹配)";
+      } else if (errMsg.includes('50105') || errMsg.includes('OK-ACCESS-PASSPHRASE incorrect')) {
+        hint = " (请检查 OKX Passphrase 是否正确)";
+      } else if (errMsg.includes('50100') || errMsg.includes('Invalid API Key')) {
+        hint = " (请检查 OKX API Key 是否正确)";
+      }
+      
+      res.status(500).json({ error: `okx ${errMsg}${hint}` });
     }
   });
 
@@ -7065,7 +7083,17 @@ async function startServer() {
     } catch (error: any) {
       const errMsg = error?.message || String(error || "Unknown Error");
       console.error(`[OKX Realized PnL Error] Mode: ${isSandbox ? 'DEMO' : 'REAL'}`, errMsg);
-      res.status(500).json({ error: errMsg });
+      
+      let hint = "";
+      if (errMsg.includes('50101') || errMsg.includes('APIKey does not match')) {
+        hint = " (请检查当前环境模式与 API Key 是否匹配)";
+      } else if (errMsg.includes('50105') || errMsg.includes('OK-ACCESS-PASSPHRASE incorrect')) {
+        hint = " (请检查 OKX Passphrase 是否正确)";
+      } else if (errMsg.includes('50100') || errMsg.includes('Invalid API Key')) {
+        hint = " (请检查 OKX API Key 是否正确)";
+      }
+      
+      res.status(500).json({ error: `okx ${errMsg}${hint}` });
     }
   });
 
