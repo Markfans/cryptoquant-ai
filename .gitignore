@@ -20,6 +20,7 @@ logs/
 *.sqlite-wal
 *.enc.json
 
+.claude/
 # Browser/test tooling artifacts
 .playwright-cli/
 playwright-report/
